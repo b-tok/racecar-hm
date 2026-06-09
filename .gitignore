@@ -1,0 +1,10 @@
+Notizen.md
+build/
+devel/
+.catkin_workspace
+.catkin_tools/
+logs/
+*.pyc
+.vscode/
+src/zed-ros-wrapper/
+src/roboticsgroup_gazebo_plugins/

@@ -1,0 +1,34 @@
+<!-- -*- mode: XML -*- -->
+<launch>
+  <arg name="racecar_version"/>
+  <arg name="namespace" default="/"/>
+  <arg name="hardware_connected" default="true"/>
+  
+  <group ns="$(arg namespace)">
+    <arg name="vesc_config" default="$(find racecar)/config/$(arg racecar_version)/vesc.yaml" />
+    <rosparam file="$(arg vesc_config)" command="load"/>
+
+    <node pkg="vesc_ackermann" type="ackermann_to_vesc_node" name="ackermann_to_vesc">
+      <!-- Remap to make mux control work with the VESC -->
+      <remap from="ackermann_cmd" to="ackermann_cmd_mux/output" />
+      <!-- Remap to make vesc have trapezoidal control on the throttle to avoid skipping -->
+      <remap from="commands/motor/speed" to="commands/motor/unsmoothed_speed" />
+      <!-- Remap to make vesc have trapezoidal control on the servo to avoid incorrect odometry and damange -->
+      <remap from="commands/servo/position" to="commands/servo/unsmoothed_position" />
+    </node>
+    <group if="$(arg hardware_connected)">
+      <node pkg="vesc_ackermann" type="vesc_to_odom_node" name="vesc_to_odom"/>
+    </group>
+
+  <node name="throttle_interpolator" pkg="ackermann_cmd_mux" type="throttle_interpolator.py">
+    <remap from="/vesc/commands/motor/speed" to="/racecar/joint_velocity_controller/command" />
+    <remap from="/vesc/commands/servo/position" to="/racecar/joint_position_controller/command" />
+  </node>
+
+  </group>
+
+  <group if="$(arg hardware_connected)">
+    <include file="$(find vesc_hw_interface)/launch/control_motors.launch" />
+  </group>
+
+</launch>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="detection_topic" default="/zed/zed_node/right/image_rect_color" />
+
+  <!-- Detection node -->
+  <node name="line_detection" pkg="teleoperation" type="detection" output="screen">
+    <remap from="/zed/zed_node/right/image_rect_color" to="$(arg detection_topic)"/>
+  </node>
+
+  <!-- Motion node -->
+  <node name="robot_motion" pkg="teleoperation" type="motion" output="screen">
+      <remap from="/ackermann_cmd_mux/input/navigation" to="/vesc/ackermann_cmd_mux/input/navigation" />
+  </node>
+</launch>

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<launch>
+
+  <node pkg="joy" type="joy_node" name="joy_node" />
+  <node name="ps4controller" pkg="teleoperation" type="ps4_controller">
+    <remap from="/ackermann_cmd_mux/input/teleop" to="vesc/ackermann_cmd_mux/input/teleop" />
+  </node>
+
+</launch>

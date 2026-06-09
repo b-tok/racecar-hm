@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="use_switch" default="false" />
+
+  <node name="xbox_joy" pkg="joy" type="joy_node">
+    <param name="dev" type="string" value="/dev/input/js0" />
+    <param name="deadzone" value="0.12" />
+    <param name="autorepeat_rate" value="10" />
+  </node>
+
+  <node name="xbox1_controller" pkg="teleoperation" type="xbox_controller">
+    <param name="~use_switch" value="$(arg use_switch)" />
+  </node>
+
+</launch>

@@ -1,0 +1,30 @@
+joint_limits:
+
+  steering_joint:
+    has_position_limits: true
+    min_position: 0.15
+    max_position: 0.85
+    has_velocity_limits: true
+    max_velocity: 3.2
+    has_acceleration_limits: false
+    max_acceleration: 2.5
+    has_jerk_limits: false
+    max_jerk: 0
+    has_effort_limits: false
+    max_effort: 0
+    has_duty_limits: false
+    max_duty: 0
+
+
+  velocity_joint:
+    has_velocity_limits: true
+    max_velocity: 3250
+    min_velocity: -3250
+    has_acceleration_limits: false
+    max_acceleration: 2.5
+    has_jerk_limits: false
+    max_jerk: 0
+    has_effort_limits: false
+    max_effort: 0
+    has_duty_limits: false
+    max_duty: 0

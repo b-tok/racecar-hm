@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="xbox_controller" default="false" />
+  <arg name="ps4_controller" default="true" />
+  <arg name="line_following" default="true" />
+  <arg name="keyboard" default="false" />
+  <arg name="world_name" default="racecar_line" />
+  
+
+  <!-- Racecar gazebo model and controllers -->
+  <include file="$(find racecar_gazebo)/launch/racecar.launch">
+    <arg name="world_name" value="$(arg world_name)" />
+  </include>
+
+  <!-- Xbox controller launch file -->
+  <group if="$(arg xbox_controller)">
+    <include file="$(find teleoperation)/launch/xbox_controller.launch"/>
+  </group>
+
+  <!-- PS4 controller launch file -->
+  <group if="$(arg ps4_controller)">
+    <include file="$(find teleoperation)/launch/ps4_controller.launch"/>
+  </group>
+
+  <!-- Line detection launch file -->
+  <group if="$(arg line_following)">
+    <include file="$(find teleoperation)/launch/line_detection.launch">
+      <arg name="detection_topic" value="/camera/zed/rgb/image_rect_color" />
+    </include>
+  </group>
+
+  <!--Keyboard node -->
+  <group if="$(arg keyboard)">
+    <node pkg="racecar_control" type="keyboard_teleop.py" name="keyboard_teleop">
+      <remap from="/ackermann_cmd_mux/input/keyboard" to="vesc/ackermann_cmd_mux/input/keyboard"/>
+    </node>
+  </group>
+
+</launch>

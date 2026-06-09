@@ -1,0 +1,62 @@
+<launch>
+  <!--test-->
+  <arg name="racecar_version" default="racecar-v2" />
+  <arg name="vesc_config" default="$(find racecar)/config/$(arg racecar_version)/vesc.yaml" />
+  <rosparam file="$(arg vesc_config)" command="load" />
+
+  <arg name="node_name" default="vesc_driver_node" />
+
+  <!-- Optionally launch in GDB, for debugging -->
+  <arg name="debug" default="false" />
+  <arg if="$(arg debug)" name="launch_prefix" value="xterm -e gdb --args" />
+  <arg unless="$(arg debug)" name="launch_prefix" value="" />
+
+  <!-- VESC driver parameters -->
+  <arg name="port" default="/dev/ttyACM0" />
+
+  <!-- VESC driver node -->
+  <node pkg="vesc_driver" type="vesc_driver_node" name="$(arg node_name)"
+        launch-prefix="$(arg launch_prefix)" >
+    <param name="port" value="$(arg port)" />
+  </node>
+
+  <node name="joy_node" pkg="joy" type="joy_node"/>
+  <node name="ps4controller" pkg="teleoperation" type="ps4_controller"/>
+  
+<!-- test code for ackermann_cmd_mux-->
+  <node pkg="vesc_ackermann" type="ackermann_to_vesc_node" name="ackermann_to_vesc_node" >
+    <remap from="ackermann_cmd" to="ackermann_cmd_mux/output" />
+    <!-- remap for throttle_interpolator -->
+    <remap from="commands/motor/speed" to="/commands/motor/unsmoothed_speed" />
+    <remap from="commands/servo/position" to="/commands/servo/unsmoothed_position" />
+  </node>
+
+<!-- Low level MUX -->
+  <include file="$(find ackermann_cmd_mux)/launch/standalone.launch">
+    <arg name="nodelet_manager_name" value="ackermann_cmd_mux_nodelet_manager" />
+    <arg name="config_file" value="$(find racecar)/config/$(arg racecar_version)/low_level_mux.yaml" />
+  </include>
+
+  <node name="throttle_interpolator" pkg="ackermann_cmd_mux" type="throttle_interpolator.py" >
+   <remap from="/vesc/commands/motor/speed" to="commands/motor/speed" />
+   <remap from="/vesc/commands/servo/position" to="commands/servo/position" />
+   <remap from="/vesc/commands/motor/unsmoothed_speed" to="/commands/motor/unsmoothed_speed" />
+   <remap from="/vesc/commands/servo/unsmoothed_position" to="/commands/servo/unsmoothed_position" />
+   <remap from="/vesc/max_acceleration" to="/max_acceleration" />
+   <remap from="/vesc/vesc_driver/speed_max" to="/vesc_driver/speed_max" />
+   <remap from="/vesc/vesc_driver/speed_min" to="/vesc_driver/speed_min" />
+   <remap from="/vesc/throttle_smoother_rate" to="/throttle_smoother_rate" />
+   <remap from="/vesc/speed_to_erpm_gain" to="/speed_to_erpm_gain" />
+   <remap from="/vesc/max_servo_speed" to="/max_servo_speed" />
+   <remap from="/vesc/steering_angle_to_servo_gain" to="/steering_angle_to_servo_gain" />
+   <remap from="/vesc/servo_smoother_rate" to="/servo_smoother_rate" />
+   <remap from="/vesc/vesc_driver/servo_max" to="/vesc_driver/servo_max" />
+   <remap from="/vesc/vesc_driver/servo_min" to="/vesc_driver/servo_min" />
+   <remap from="/vesc/steering_angle_to_servo_offset" to="/steering_angle_to_servo_offset" />
+  </node>
+
+<node pkg="vesc_ackermann" type="vesc_to_odom_node" name="vesc_to_odom"/>
+
+</launch>
+
+<!-- output="screen" -->

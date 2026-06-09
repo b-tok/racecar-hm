@@ -1,0 +1,18 @@
+<launch>
+  <!-- ackermann to vesc node requires offsets -->
+  <arg name="racecar_version" default="racecar-v2" />
+  <arg name="vesc_config" default="$(find racecar)/config/$(arg racecar_version)/vesc.yaml" />
+  
+  <rosparam file="$(arg vesc_config)" command="load" />
+  <arg name="port" default="/dev/ttyACMO" />
+
+  <include file="$(find vesc_hw_interface)/launch/control_motors.launch" />
+
+  <node name="joy_node" pkg="joy" type="joy_node"/>
+  <node name="ps4controller" pkg="teleoperation" type="ps4_controller"/>
+   
+  <node pkg="vesc_ackermann" type="ackermann_to_vesc_node" name="ackermann_to_vesc_node">
+    <remap from="commands/motor/speed" to="/racecar/joint_velocity_controller/command" />
+    <remap from="commands/servo/position" to="/racecar/joint_position_controller/command" />
+  </node>
+</launch>

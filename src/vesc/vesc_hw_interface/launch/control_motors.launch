@@ -1,0 +1,28 @@
+<launch>
+  <!-- Controller -->
+  <arg name="model" default="$(find vesc_hw_interface)/config/robot_description.xacro"/>
+  <param name="robot_description" command="$(find xacro)/xacro $(arg model)"/>
+  
+  <rosparam file="$(find vesc_hw_interface)/config/controllers.yaml" command="load"/>
+
+  <!-- Boot hardware interfaces -->
+  <node name="vesc_hw_interface_node" pkg="vesc_hw_interface" type="vesc_hw_interface_node" output="screen">
+  <rosparam file="$(find vesc_hw_interface)/config/joint_limits.yaml" command="load"/>
+    <rosparam>
+      joint_name_pos: steering_joint
+      joint_name_vel: velocity_joint
+      port: /dev/ttyACM0
+      position_mode: position
+      velocity_mode: velocity
+      gear_ratio: 1
+      torque_const: 1
+    </rosparam>
+  </node>  
+
+<!-- Boot ros_controllers -->
+  <node name="controller_spawner" pkg="controller_manager" type="spawner" 
+    respawn="false" output="screen" 
+    args="/racecar/joint_state_controller 
+          /racecar/joint_position_controller 
+          /racecar/joint_velocity_controller"/>
+</launch>
